@@ -1,0 +1,151 @@
+{
+  "version": "rain_now_v1_deploy",
+  "target": "Current-hour precipitation > 0.1 mm (nowcast model estimate)",
+  "horizon_hours": 0,
+  "data_source": "features: Open-Meteo historical-forecast-api / gfs_seamless (current hour, 5x5 grid), labels: archive-api default (no explicit models=era5) same hour",
+  "location": {
+    "note": "Training station coordinates omitted for privacy; configure RAIN_LAT and RAIN_LON before retraining"
+  },
+  "train_start": "2023-12-01 23:00:00",
+  "train_end": "2026-01-06 10:00:00",
+  "test_start": "2026-01-06 11:00:00",
+  "test_end": "2026-11-30 23:00:00",
+  "n_train": 15649,
+  "n_features": 42,
+  "n_trees": 100,
+  "scale_pos_weight": 8.81128526645768,
+  "features_sha256": "7567e461934b30b8b6e608cdd2d4dacbb0921815a96f97fad52d640180bfb123",
+  "metrics_holdout": {
+    "test_auc": 0.9353208201142174,
+    "test_pr_auc": 0.7151379435737106,
+    "test_brier_calibrated": 0.07019905187693717,
+    "test_prev": 0.1482561826252378,
+    "baseline_gfs_precip_auc": 0.7993450264450254,
+    "baseline_persistence_auc": 0.787738103305004,
+    "cal_prev": 0.10738987986894795,
+    "n_cal": 2747,
+    "cal_days": 115
+  },
+  "tree_selection": {
+    "method": "expanding-window CV, 4 folds, training period only",
+    "grid": [
+      100,
+      150,
+      200,
+      300
+    ],
+    "mean_val_auc": {
+      "100": 0.9456,
+      "150": 0.9456,
+      "200": 0.9454,
+      "300": 0.9451
+    }
+  },
+  "threshold_all": [
+    {
+      "threshold": 0.1,
+      "hit_rate": 0.893071000855432,
+      "false_alarm_rate": 0.16587254318046457,
+      "alerts": 2158
+    },
+    {
+      "threshold": 0.15,
+      "hit_rate": 0.8545765611633875,
+      "false_alarm_rate": 0.1346039309112567,
+      "alerts": 1903
+    },
+    {
+      "threshold": 0.2,
+      "hit_rate": 0.8169375534644996,
+      "false_alarm_rate": 0.11703394877903514,
+      "alerts": 1741
+    },
+    {
+      "threshold": 0.25,
+      "hit_rate": 0.7852865697177075,
+      "false_alarm_rate": 0.10050625372245384,
+      "alerts": 1593
+    },
+    {
+      "threshold": 0.3,
+      "hit_rate": 0.7519247219846023,
+      "false_alarm_rate": 0.08740321620011912,
+      "alerts": 1466
+    },
+    {
+      "threshold": 0.4,
+      "hit_rate": 0.6629597946963216,
+      "false_alarm_rate": 0.06238832638475283,
+      "alerts": 1194
+    },
+    {
+      "threshold": 0.5,
+      "hit_rate": 0.5654405474764757,
+      "false_alarm_rate": 0.04213817748659917,
+      "alerts": 944
+    }
+  ],
+  "threshold_cal": [
+    {
+      "threshold": 0.1,
+      "hit_rate": 0.9152542372881356,
+      "false_alarm_rate": 0.1602773246329527,
+      "alerts": 663
+    },
+    {
+      "threshold": 0.15,
+      "hit_rate": 0.8847457627118644,
+      "false_alarm_rate": 0.12194127243066884,
+      "alerts": 560
+    },
+    {
+      "threshold": 0.2,
+      "hit_rate": 0.823728813559322,
+      "false_alarm_rate": 0.10481239804241435,
+      "alerts": 500
+    },
+    {
+      "threshold": 0.25,
+      "hit_rate": 0.8101694915254237,
+      "false_alarm_rate": 0.08319738988580751,
+      "alerts": 443
+    },
+    {
+      "threshold": 0.3,
+      "hit_rate": 0.752542372881356,
+      "false_alarm_rate": 0.07055464926590538,
+      "alerts": 395
+    },
+    {
+      "threshold": 0.4,
+      "hit_rate": 0.6847457627118644,
+      "false_alarm_rate": 0.048939641109298535,
+      "alerts": 322
+    },
+    {
+      "threshold": 0.5,
+      "hit_rate": 0.5627118644067797,
+      "false_alarm_rate": 0.03303425774877651,
+      "alerts": 247
+    }
+  ],
+  "operating_point": {
+    "alert_p": 0.25,
+    "watch_p": 0.2,
+    "constraint": "false_alarm_rate <= 10%",
+    "expected_hit_rate": 0.8101694915254237,
+    "expected_false_alarm_rate": 0.08319738988580751
+  },
+  "operating_point_source": "calibration holdout (training period only, FAR<=10%)",
+  "calibration": {
+    "method": "platt",
+    "a": 1.0632530917181635,
+    "b": -1.5368321110378471
+  },
+  "trained_at": "2026-12-14T14:56:59",
+  "notes": [
+    "Model estimate of current-hour precipitation probability, not a direct rain-gauge measurement.",
+    "Uses current-hour GFS center + surrounding 5x5 grid (~25 km); without radar, street-level rainfall cannot be resolved.",
+    "Baseline current-hour GFS precipitation AUC is 0.799 vs 0.935 for this spatial nowcast model."
+  ]
+}

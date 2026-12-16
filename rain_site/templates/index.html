@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RainCast · ESP32 + Sensor & LightGBM Weather Forecast System</title>
+<meta name="description" content="Real-time ESP32 weather telemetry and LightGBM precipitation forecast dashboard comparing GFS numerical predictions with local sensor-adjusted residual fusion across Rain, Sleet, and Snow phases.">
+<meta name="theme-color" content="#f4f8fd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c5 7 9 11 9 16a9 9 0 1 1-18 0c0-5 4-9 9-16z' fill='%232563eb'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261216-en') }}">
+</head>
+<body data-mood="clear">
+<div class="sky-backdrop" aria-hidden="true"></div>
+
+<div class="stale-banner" id="stale-banner" hidden>
+  <span>Snapshot may be stale</span>
+  <span id="stale-text"></span>
+</div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="RainCast Home">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+          <path d="M16 4c4.6 6.4 8.4 10.2 8.4 14.8a8.4 8.4 0 1 1-16.8 0C7.6 14.2 11.4 10.4 16 4z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">RainCast <small>ESP32 · LGBM</small></span>
+    </a>
+    <div class="header-right">
+      <span class="location">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        {{ station_name|default('Local Monitoring Station') }}<span class="loc-coords">· Live Station Telemetry</span>
+      </span>
+      <span class="updated-pill" id="updated-pill">
+        <i class="pulse-dot"></i>
+        <span class="updated" id="updated">Updating…</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="page-head">
+    <div class="head-top-row">
+      <p class="kicker">{{ station_name|default('Local Monitoring Station') }} · COORDINATES HIDDEN</p>
+      <div class="atmo-pills" id="atmo-pills">
+        <span class="atmo-pill" id="pill-gfs-temp">GFS --°C</span>
+        <span class="atmo-pill" id="pill-gfs-wind">Wind --</span>
+        <span class="atmo-pill" id="pill-gfs-cloud">Cloud --%</span>
+      </div>
+    </div>
+    <h1>ESP32 + Sensor &amp; LightGBM Weather Forecast System<span class="h1-sub">Collaborative Evaluation of Local Station Telemetry &amp; Numerical Weather Prediction</span></h1>
+    <p class="lede">The left card shows calibrated precipitation probability predicted solely from Open-Meteo GFS numerical fields via LightGBM. The right card applies an experimental logit-residual correction driven by live ESP32 BME280 observations, decomposing Rain, Sleet, and Snow phases.</p>
+  </section>
+
+  <section class="predict-grid">
+    <!-- Left Card: Network API Forecast -->
+    <article class="card predict-card network-card">
+      <div class="card-top">
+        <span class="badge badge-network">Network Weather API</span>
+        <span class="src">LightGBM · GFS</span>
+      </div>
+      <div class="card-title-row">
+        <div>
+          <h2>Network API Forecast</h2>
+          <span class="p-label">Next-Hour Precipitation Probability</span>
+        </div>
+        <div class="weather-glyph" id="base-glyph" aria-hidden="true"></div>
+      </div>
+
+      <div class="probability">
+        <div class="p-value"><b id="base-prob">--</b><i>%</i></div>
+        <span class="p-level" id="base-level">—</span>
+      </div>
+
+      <div class="phase-block">
+        <div class="phase-row" id="base-row-rain">
+          <span class="phase-name rain">Rain</span>
+          <div class="phase-track"><i class="phase-fill rain" id="base-rain-bar"></i></div>
+          <b class="phase-pct" id="base-rain">--%</b>
+        </div>
+        <div class="phase-row" id="base-row-sleet">
+          <span class="phase-name sleet">Sleet</span>
+          <div class="phase-track"><i class="phase-fill sleet" id="base-sleet-bar"></i></div>
+          <b class="phase-pct" id="base-sleet">--%</b>
+        </div>
+        <div class="phase-row" id="base-row-snow">
+          <span class="phase-name snow">Snow</span>
+          <div class="phase-track"><i class="phase-fill snow" id="base-snow-bar"></i></div>
+          <b class="phase-pct" id="base-snow">--%</b>
+        </div>
+      </div>
+
+      <div class="next-line">
+        <span>Right Now (GFS + 25-Cell Grid)</span>
+        <b><span id="base-now">--%</span> · <span id="base-now-phase">—</span></b>
+      </div>
+
+      <div class="outlook-strip">
+        <div class="outlook-item" id="out-card-1">
+          <span>+1 Hour</span><b id="out-1">--%</b><em id="out-1p">—</em>
+        </div>
+        <div class="outlook-item" id="out-card-2">
+          <span>+2 Hours</span><b id="out-2">--%</b><em id="out-2p">—</em>
+        </div>
+        <div class="outlook-item" id="out-card-3">
+          <span>+3 Hours</span><b id="out-3">--%</b><em id="out-3p">—</em>
+        </div>
+      </div>
+
+      <div class="observation-head">
+        <span class="obs-title gfs-title"><i class="dot-gfs"></i>GFS Background Field</span>
+        <span class="obs-time" id="gfs-time">--</span>
+      </div>
+      <div class="gfs-grid">
+        <div class="gfs-item"><span>Wind</span><b id="gfs-wind">--</b></div>
+        <div class="gfs-item"><span>Dew Point</span><b id="gfs-dew">--<i>°C</i></b></div>
+        <div class="gfs-item"><span>Cloud Cover</span><b id="gfs-cloud">--<i>%</i></b></div>
+      </div>
+
+      <div class="model-summary">
+        <div><span>Next 12h Peak</span><b id="base-max12">--%</b></div>
+        <div><span>Alert Threshold</span><b id="base-alert">--%</b></div>
+        <div><span>Input Domain</span><b>GFS · 25 Cells</b></div>
+      </div>
+
+      <p class="card-note">Local LightGBM classifier trained on 3-year GFS fields and Platt calibration; raw API probability percentages are intentionally replaced.</p>
+    </article>
+
+    <!-- Right Card: Local Station Forecast -->
+    <article class="card predict-card local-card">
+      <div class="card-top">
+        <span class="badge badge-local">Local Station · Exp</span>
+        <span class="src">ESP32 + Fusion</span>
+      </div>
+      <div class="card-title-row">
+        <div>
+          <h2>Local Station Forecast</h2>
+          <span class="p-label">Next-Hour Precip · Sensor Adjusted</span>
+        </div>
+        <div class="weather-glyph" id="local-glyph" aria-hidden="true"></div>
+      </div>
+
+      <div class="probability">
+        <div class="p-value"><b id="local-prob">--</b><i>%</i></div>
+        <span class="p-level" id="local-level">—</span>
+      </div>
+
+      <div class="phase-block">
+        <div class="phase-row" id="local-row-rain">
+          <span class="phase-name rain">Rain</span>
+          <div class="phase-track"><i class="phase-fill rain" id="local-rain-bar"></i></div>
+          <b class="phase-pct" id="local-rain">--%</b>
+        </div>
+        <div class="phase-row" id="local-row-sleet">
+          <span class="phase-name sleet">Sleet</span>
+          <div class="phase-track"><i class="phase-fill sleet" id="local-sleet-bar"></i></div>
+          <b class="phase-pct" id="local-sleet">--%</b>
+        </div>
+        <div class="phase-row" id="local-row-snow">
+          <span class="phase-name snow">Snow</span>
+          <div class="phase-track"><i class="phase-fill snow" id="local-snow-bar"></i></div>
+          <b class="phase-pct" id="local-snow">--%</b>
+        </div>
+      </div>
+
+      <div class="next-line">
+        <span>vs. Base Model</span>
+        <b><span id="local-base">--%</span> → <span id="local-local">--%</span>
+          <em id="local-delta"></em></b>
+      </div>
+
+      <div class="observation-head">
+        <span class="obs-title" id="obs-status"><i class="dot-live" id="obs-dot"></i><span id="obs-status-text">Outdoor Telemetry</span></span>
+        <span class="obs-time" id="loc-updated">--</span>
+      </div>
+      <div class="sensor-grid">
+        <div class="sensor-item"><span>Temperature</span><b id="loc-temp">--<i>°C</i></b></div>
+        <div class="sensor-item"><span>Humidity</span><b id="loc-humi">--<i>%</i></b></div>
+        <div class="sensor-item"><span>Pressure</span><b id="loc-press">--<i>hPa</i></b></div>
+      </div>
+      <div class="sensor-meta-row">
+        <div><span>3h Pressure Trend</span><b id="loc-trend">—</b></div>
+        <div><span>24h Temp Range</span><b id="loc-range">—</b></div>
+      </div>
+
+      <div class="local-grid-row">
+        <div class="mini-grid-wrap">
+          <div class="grid-compass">N</div>
+          <div class="mini-grid" id="mini-grid" aria-label="5x5 Regional Precipitation Grid"></div>
+          <div class="grid-scale"><span>0</span><i></i><span>2+ mm</span></div>
+        </div>
+        <div class="grid-text">
+          <span class="grid-title">5×5 Regional Precip Field (±0.5°)</span>
+          <b id="loc-rainfrac">--</b> cells raining<br>
+          <span id="loc-nearest">Nearest rain -- km</span>
+          <small>Blue frame = Station cell · Darker blue indicates heavier hourly rain</small>
+        </div>
+      </div>
+
+      <p class="card-note" id="local-note">Experimental: GFS base probability + ESP32 residual adjustment; trained on archived surface proxies without a local rain gauge.</p>
+    </article>
+  </section>
+
+  <section class="charts-grid">
+    <article class="card chart-card">
+      <div class="chart-head">
+        <div>
+          <h2>Network Model · Next 24 Hours</h2>
+          <p>Rain / Sleet / Snow probability stacked curve (dashed line: 25% alert; extrapolated beyond 3h)</p>
+        </div>
+        <div class="legend">
+          <span><i class="swatch rain"></i>Rain</span>
+          <span><i class="swatch sleet"></i>Sleet</span>
+          <span><i class="swatch snow"></i>Snow</span>
+          <span><i class="swatch qpf"></i>GFS Precip</span>
+        </div>
+      </div>
+      <div id="chart" class="chart"></div>
+      <p class="note">Stacked phase ribbons sum to hourly precipitation probability; shaded bars display GFS QPF (mm).</p>
+    </article>
+
+    <article class="card chart-card">
+      <div class="chart-head">
+        <div>
+          <h2>Past 24 Hours Telemetry</h2>
+          <p>ESP32 BME280 outdoor temperature &amp; relative humidity</p>
+        </div>
+        <div class="legend">
+          <span><i class="swatch temp"></i>Temp (°C)</span>
+          <span><i class="swatch humi"></i>Humidity (%)</span>
+        </div>
+      </div>
+      <div id="sensor-chart" class="chart"></div>
+      <p class="note">Sampled every 5 minutes by BME280; 3-hour barometric tendency and 24-hour temperature extrema are summarized above.</p>
+    </article>
+  </section>
+
+  <section class="info-grid">
+    <article class="card info-card">
+      <span class="info-num">01</span>
+      <h3>Network API Model</h3>
+      <p>LightGBM reads 31 GFS point features and 11 spatial descriptors across a 5×5 regional grid to estimate both next-hour and current-hour precipitation probabilities without live sensor input.</p>
+      <dl>
+        <div><dt>1h Onset AUC</dt><dd id="info-onset">—</dd></div>
+        <div><dt>Nowcast AUC</dt><dd id="info-now-auc">—</dd></div>
+      </dl>
+    </article>
+    <article class="card info-card">
+      <span class="info-num">02</span>
+      <h3>Local Residual Fusion · Exp</h3>
+      <p>Applies a shallow 12-feature station-vs-GFS residual tree in logit space for the next-hour horizon. Automatically degrades to offline state if no reading arrives within 20 minutes.</p>
+      <dl>
+        <div><dt>Holdout AUC (Base / Local)</dt><dd id="info-fusion-auc">—</dd></div>
+        <div><dt>Brier (Base / Local)</dt><dd id="info-fusion-brier">—</dd></div>
+      </dl>
+    </article>
+    <article class="card info-card">
+      <span class="info-num">03</span>
+      <h3>Phase Logic &amp; Boundaries</h3>
+      <p>Phase probability = P(precip) × phase weight (GFS WMO weather codes take precedence, with Stull wet-bulb temperature fallback). No rain gauge is attached; ~50% false alarms occur near the 25% alert line.</p>
+      <dl>
+        <div><dt>Calibration</dt><dd>Platt (Sigmoid)</dd></div>
+        <div><dt>Snow Training Samples</dt><dd>54 h / 3 yr</dd></div>
+      </dl>
+    </article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>RainCast · ESP32 + Sensor &amp; LightGBM Weather Forecast System</span>
+    <span>Data: Open-Meteo GFS · LightGBM Models · ESP32-S3 Outdoor Telemetry</span>
+    <span class="footer-links"><a href="/api/forecast">Forecast JSON</a><a href="/api/health">Health API</a></span>
+  </div>
+</footer>
+
+<script>
+  window.__SNAPSHOT__ = {{ snapshot|tojson if snapshot else 'null' }};
+</script>
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js', v='20261216-en') }}"></script>
+</body>
+</html>

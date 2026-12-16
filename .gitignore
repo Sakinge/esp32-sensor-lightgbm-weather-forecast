@@ -1,0 +1,40 @@
+# Secrets & Credentials (never commit)
+.env
+*.env
+!deploy/env.example
+secrets.h
+firmware/**/secrets.h
+
+# Runtime Data & Databases
+rain_site/data/
+*.db
+*.db-shm
+*.db-wal
+latest.json
+status.json
+
+# Datasets & Training Outputs
+stage0/data/
+stage0/out/
+dist/
+*.csv
+*.tar.gz
+
+# Python & IDE
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+
+# OS & Build Artifacts
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+build/

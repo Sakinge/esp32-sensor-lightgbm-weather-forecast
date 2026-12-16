@@ -1,0 +1,12 @@
+[Unit]
+Description=RainCast Forecast Refresh (Open-Meteo GFS -> LightGBM -> Snapshot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=raincast
+Group=raincast
+WorkingDirectory=/var/www/rain
+EnvironmentFile=/etc/raincast/env
+ExecStart=/var/www/rain/venv/bin/python /var/www/rain/refresh.py

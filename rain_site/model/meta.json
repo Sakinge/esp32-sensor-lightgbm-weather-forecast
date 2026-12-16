@@ -1,0 +1,253 @@
+{
+  "version": "rain_v1_1h_deploy",
+  "target": "Next-hour precipitation > 0.1 mm",
+  "horizon_hours": 1,
+  "data_source": "features: Open-Meteo historical-forecast-api / gfs_seamless, labels: Open-Meteo archive-api default (no explicit models=era5), Asia/Shanghai",
+  "location": {
+    "note": "Training station coordinates omitted for privacy; configure RAIN_LAT and RAIN_LON before retraining"
+  },
+  "train_start": "2023-12-01 23:00:00",
+  "train_end": "2026-01-06 10:00:00",
+  "test_start": "2026-01-06 11:00:00",
+  "test_end": "2026-11-30 23:00:00",
+  "n_train": 15649,
+  "n_features": 31,
+  "n_trees": 150,
+  "tree_selection": {
+    "method": "expanding-window CV, 4 folds, training period only",
+    "grid": [
+      40,
+      60,
+      80,
+      100,
+      150,
+      200,
+      300
+    ],
+    "mean_val_auc": {
+      "40": 0.9182,
+      "60": 0.92,
+      "80": 0.9204,
+      "100": 0.9205,
+      "150": 0.9215,
+      "200": 0.9215,
+      "300": 0.92
+    },
+    "fold_auc": {
+      "40": [
+        0.9669,
+        0.9168,
+        0.8648,
+        0.9244
+      ],
+      "60": [
+        0.966,
+        0.9208,
+        0.8676,
+        0.9255
+      ],
+      "80": [
+        0.9661,
+        0.9228,
+        0.8679,
+        0.9249
+      ],
+      "100": [
+        0.9667,
+        0.9224,
+        0.8673,
+        0.9256
+      ],
+      "150": [
+        0.9667,
+        0.9242,
+        0.8686,
+        0.9264
+      ],
+      "200": [
+        0.9665,
+        0.9244,
+        0.869,
+        0.926
+      ],
+      "300": [
+        0.965,
+        0.924,
+        0.8667,
+        0.9244
+      ]
+    }
+  },
+  "scale_pos_weight": 8.835952231301068,
+  "features_sha256": "7567e461934b30b8b6e608cdd2d4dacbb0921815a96f97fad52d640180bfb123",
+  "metrics_holdout": {
+    "test_auc": 0.9098054210646179,
+    "test_pr_auc": 0.6393158164289325,
+    "test_brier_calibrated": 0.0796652145286666,
+    "test_onset_auc": 0.8661121926285223,
+    "test_onset_n": 6716,
+    "test_onset_pos": 286,
+    "test_prev": 0.1482561826252378,
+    "baseline_onset_auc_persistence": 0.7240358785848678,
+    "baseline_onset_auc_now": 0.7294685097173433,
+    "cal_prev": 0.10884601383327266,
+    "train_prev": 0.10273972602739725,
+    "n_cal": 2747,
+    "cal_days": 115
+  },
+  "threshold_cal": [
+    {
+      "threshold": 0.1,
+      "hit_rate": 0.8561872909698997,
+      "false_alarm_rate": 0.1968954248366013,
+      "alerts": 738
+    },
+    {
+      "threshold": 0.15,
+      "hit_rate": 0.802675585284281,
+      "false_alarm_rate": 0.15155228758169934,
+      "alerts": 611
+    },
+    {
+      "threshold": 0.2,
+      "hit_rate": 0.782608695652174,
+      "false_alarm_rate": 0.11805555555555555,
+      "alerts": 523
+    },
+    {
+      "threshold": 0.25,
+      "hit_rate": 0.745819397993311,
+      "false_alarm_rate": 0.08986928104575163,
+      "alerts": 443
+    },
+    {
+      "threshold": 0.3,
+      "hit_rate": 0.6822742474916388,
+      "false_alarm_rate": 0.07230392156862746,
+      "alerts": 381
+    },
+    {
+      "threshold": 0.4,
+      "hit_rate": 0.5919732441471572,
+      "false_alarm_rate": 0.044526143790849675,
+      "alerts": 286
+    },
+    {
+      "threshold": 0.5,
+      "hit_rate": 0.4414715719063545,
+      "false_alarm_rate": 0.027777777777777776,
+      "alerts": 200
+    }
+  ],
+  "threshold_all": [
+    {
+      "threshold": 0.1,
+      "hit_rate": 0.8751069289991446,
+      "false_alarm_rate": 0.21605122096486004,
+      "alerts": 2474
+    },
+    {
+      "threshold": 0.15,
+      "hit_rate": 0.8169375534644996,
+      "false_alarm_rate": 0.16944609886837403,
+      "alerts": 2093
+    },
+    {
+      "threshold": 0.2,
+      "hit_rate": 0.7775876817792986,
+      "false_alarm_rate": 0.13609291244788566,
+      "alerts": 1823
+    },
+    {
+      "threshold": 0.25,
+      "hit_rate": 0.7348160821214713,
+      "false_alarm_rate": 0.11182251340083382,
+      "alerts": 1610
+    },
+    {
+      "threshold": 0.3,
+      "hit_rate": 0.6783575705731394,
+      "false_alarm_rate": 0.08948779035139964,
+      "alerts": 1394
+    },
+    {
+      "threshold": 0.4,
+      "hit_rate": 0.5705731394354149,
+      "false_alarm_rate": 0.05911256700416915,
+      "alerts": 1064
+    },
+    {
+      "threshold": 0.5,
+      "hit_rate": 0.4448246364414029,
+      "false_alarm_rate": 0.03692674210839786,
+      "alerts": 768
+    }
+  ],
+  "threshold_onset": [
+    {
+      "threshold": 0.1,
+      "hit_rate": 0.7342657342657343,
+      "false_alarm_rate": 0.19082426127527216,
+      "alerts": 1437
+    },
+    {
+      "threshold": 0.15,
+      "hit_rate": 0.6538461538461539,
+      "false_alarm_rate": 0.14603421461897356,
+      "alerts": 1126
+    },
+    {
+      "threshold": 0.2,
+      "hit_rate": 0.5874125874125874,
+      "false_alarm_rate": 0.11430793157076205,
+      "alerts": 903
+    },
+    {
+      "threshold": 0.25,
+      "hit_rate": 0.534965034965035,
+      "false_alarm_rate": 0.09144634525660965,
+      "alerts": 741
+    },
+    {
+      "threshold": 0.3,
+      "hit_rate": 0.44755244755244755,
+      "false_alarm_rate": 0.07122861586314153,
+      "alerts": 586
+    },
+    {
+      "threshold": 0.4,
+      "hit_rate": 0.34615384615384615,
+      "false_alarm_rate": 0.0447900466562986,
+      "alerts": 387
+    },
+    {
+      "threshold": 0.5,
+      "hit_rate": 0.22727272727272727,
+      "false_alarm_rate": 0.026749611197511663,
+      "alerts": 237
+    }
+  ],
+  "operating_point": {
+    "alert_p": 0.25,
+    "watch_p": 0.2,
+    "constraint": "false_alarm_rate <= 10%",
+    "expected_hit_rate": 0.745819397993311,
+    "expected_false_alarm_rate": 0.08986928104575163
+  },
+  "operating_point_source": "calibration holdout (training period only, FAR<=10%)",
+  "calibration": {
+    "method": "platt",
+    "a": 0.8967839202006178,
+    "b": -1.5786029168673728,
+    "max_step_platt": 0.00214463398984166,
+    "max_step_isotonic_legacy": 0.10714285714285715,
+    "brier_platt": 0.0796652145286666,
+    "brier_isotonic_legacy": 0.08064433451987224
+  },
+  "trained_at": "2026-12-14T14:56:48",
+  "notes": [
+    "31-feature single-point model. Compare with the 42-feature point + 5x5 spatial nowcast experiment.",
+    "Training features match live Open-Meteo forecast-api (gfs_seamless); labels come from Open-Meteo archive-api default archive (without explicit models=era5).",
+    "Calibration holdout sampled randomly by full days across all four seasons; the test split was never used for training, calibration, or operating-point selection."
+  ]
+}

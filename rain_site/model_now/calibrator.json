@@ -1,0 +1,6 @@
+{
+  "method": "platt",
+  "a": 1.0632530917181635,
+  "b": -1.5368321110378471,
+  "note": "p_calibrated = 1 / (1 + exp(-(a*logit(p_raw) + b)))"
+}
