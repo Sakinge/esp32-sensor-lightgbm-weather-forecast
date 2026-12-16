@@ -345,7 +345,7 @@
 
     chart.setOption({
       animationDuration: 600,
-      grid: { left: 8, right: 12, top: 36, bottom: 8, containLabel: true },
+      grid: { left: 8, right: 12, top: 38, bottom: 8, containLabel: true },
       tooltip: {
         trigger: "axis",
         backgroundColor: "rgba(255,255,255,.98)",
@@ -430,7 +430,8 @@
                 label: {
                   show: true,
                   position: "end",
-                  distance: 4,
+                  distance: 6,
+                  align: "left",
                   formatter: "+3h extrapolated ->",
                   color: "#94a3b8",
                   fontSize: 10
@@ -486,7 +487,7 @@
 
     sensorChart.setOption({
       animationDuration: 500,
-      grid: { left: 8, right: 12, top: 36, bottom: 8, containLabel: true },
+      grid: { left: 8, right: 12, top: 38, bottom: 8, containLabel: true },
       tooltip: {
         trigger: "axis",
         backgroundColor: "rgba(255,255,255,.98)",

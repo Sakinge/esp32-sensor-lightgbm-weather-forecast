@@ -13,6 +13,14 @@ The dashboard displays two side-by-side perspectives:
 
 ---
 
+## Live Dashboard Demo
+
+![RainCast Web Dashboard Demo](docs/assets/demo.gif)
+
+> *Recorded from a live local Flask + ECharts session running the bundled pre-trained LightGBM models (`rain_v1_1h_deploy`, `rain_now_v1_deploy`, and `model_fusion`) against a demo approaching-front dataset with simulated 24-hour ESP32 BME280 telemetry.*
+
+---
+
 ## Key Features
 
 - **Calibrated Precipitation Probabilities**: LightGBM classifiers trained on 3-year hourly Open-Meteo GFS series with Platt scaling (`alert = 25%`, `watch = 20%`, selected on a cross-seasonal calibration holdout at <=10% false-alarm rate).
